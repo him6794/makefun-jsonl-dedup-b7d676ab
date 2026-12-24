@@ -4,6 +4,10 @@ import os
 def _bad(_x):
     raise ValueError
 
+# One shared decoder: json.loads() rebuilds a JSONDecoder per call when
+# parse_constant is given; decode() skips that setup.
+_DEC = json.JSONDecoder(parse_constant=_bad)
+
 def main():
     in_dir = os.environ.get('MAKEFUN_INPUT_DIR', '/input')
     out_dir = os.environ.get('MAKEFUN_OUTPUT_DIR', '/output')
@@ -19,8 +23,7 @@ def main():
         if not raw:
             continue
         try:
-            rec = json.loads(raw.decode('utf-8'),
-                             parse_constant=_bad)
+            rec = _DEC.decode(raw.decode('utf-8'))
         except Exception:
             continue
         if type(rec) is not dict:
