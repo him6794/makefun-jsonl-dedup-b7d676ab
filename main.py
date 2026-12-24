@@ -19,12 +19,13 @@ def main():
     with open(os.path.join(in_dir, name), 'rb') as f:
         data = f.read()
     best = {}
+    decode = _DEC.decode
     for raw in data.split(b'\n'):
         if not raw:
             continue
         try:
-            rec = _DEC.decode(raw.decode('utf-8'))
-        except Exception:
+            rec = decode(raw.decode('utf-8'))
+        except ValueError:
             continue
         if type(rec) is not dict:
             continue
